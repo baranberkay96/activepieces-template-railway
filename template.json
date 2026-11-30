@@ -1,0 +1,388 @@
+{
+  "name": "Activepieces Automation (Worker, Postgres, Redis)",
+  "description": "Open-source Zapier alternative with 400+ pieces; admin preset, own worker.",
+  "category": "Automation",
+  "tags": [
+    "activepieces",
+    "automation",
+    "workflow",
+    "zapier-alternative",
+    "no-code",
+    "ai-agents",
+    "mcp",
+    "integrations"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/activepieces.svg",
+  "upstream": {
+    "activepieces": "activepieces/activepieces:0.94.0@sha256:be0ff0426f5fa81e4c60d2ee8cef17bed2d5d053726b001949b4e5cd02c96f45 (released 2026-11-25)",
+    "postgres": "ghcr.io/railwayapp-templates/postgres-ssl:18.6",
+    "redis": "redis:8.2.11",
+    "checked": "2026-11-30"
+  },
+  "services": {
+    "Activepieces": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/activepieces.svg",
+      "source": {
+        "repo": "baranberkay96/activepieces-template-railway",
+        "rootDirectory": "/services/activepieces"
+      },
+      "startCommand": null,
+      "healthcheckPath": "/healthz",
+      "healthcheckTimeout": 1200,
+      "restartPolicyType": "ALWAYS",
+      "publicDomain": true,
+      "targetPort": 80,
+      "tcpProxy": null,
+      "variables": {
+        "AP_ENGINE_EXECUTABLE_PATH": {
+          "defaultValue": "dist/packages/engine/main.js",
+          "description": "Flow engine entry point inside the image.",
+          "required": false
+        },
+        "AP_ENVIRONMENT": {
+          "defaultValue": "prod",
+          "description": "Runtime environment.",
+          "required": false
+        },
+        "AP_EXECUTION_MODE": {
+          "defaultValue": "UNSANDBOXED",
+          "description": "Code steps run without the isolate sandbox (no privileged containers on Railway). Only let trusted users build flows.",
+          "required": false
+        },
+        "AP_POSTGRES_HOST": {
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Postgres host (private network).",
+          "required": false
+        },
+        "AP_POSTGRES_PORT": {
+          "defaultValue": "5432",
+          "description": "Postgres port.",
+          "required": false
+        },
+        "AP_POSTGRES_DATABASE": {
+          "defaultValue": "${{Postgres.PGDATABASE}}",
+          "description": "Postgres database.",
+          "required": false
+        },
+        "AP_POSTGRES_USERNAME": {
+          "defaultValue": "${{Postgres.PGUSER}}",
+          "description": "Postgres user.",
+          "required": false
+        },
+        "AP_POSTGRES_PASSWORD": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Postgres password.",
+          "required": false
+        },
+        "AP_REDIS_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}",
+          "description": "Redis (job queue) on the private network.",
+          "required": false
+        },
+        "AP_FLOW_TIMEOUT_SECONDS": {
+          "defaultValue": "600",
+          "description": "Maximum run time of one flow run.",
+          "required": false
+        },
+        "AP_TELEMETRY_ENABLED": {
+          "defaultValue": "false",
+          "description": "Anonymous usage telemetry to Activepieces.",
+          "required": false
+        },
+        "AP_LOG_LEVEL": {
+          "defaultValue": "info",
+          "description": "Log level.",
+          "required": false
+        },
+        "PORT": {
+          "defaultValue": "8081",
+          "description": "Private readiness endpoint for Railway's healthcheck; turns healthy after the admin account exists. The public domain serves AP_PORT.",
+          "required": false
+        },
+        "AP_PORT": {
+          "defaultValue": "80",
+          "description": "Port of the Activepieces web app and API (public domain).",
+          "required": false
+        },
+        "AP_FRONTEND_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public URL (webhook URLs, OAuth redirects, links).",
+          "required": false
+        },
+        "AP_ENCRYPTION_KEY": {
+          "defaultValue": "${{secret(32, \"abcdef0123456789\")}}",
+          "description": "Encrypts stored connections: 32 hex characters (generated). Never change it after the first start.",
+          "required": false
+        },
+        "AP_JWT_SECRET": {
+          "defaultValue": "${{secret(64)}}",
+          "description": "Signs login and worker tokens (generated).",
+          "required": false
+        },
+        "AP_ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "E-mail of the platform admin created on the first start.",
+          "required": false
+        },
+        "AP_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24)}}",
+          "description": "Password of that admin, 8-64 characters (generated). Used on the first start only.",
+          "required": false
+        },
+        "AP_TRIGGER_DEFAULT_POLL_INTERVAL": {
+          "defaultValue": "5",
+          "description": "Minutes between polling-trigger checks.",
+          "required": false
+        },
+        "AP_WEBHOOK_TIMEOUT_SECONDS": {
+          "defaultValue": "30",
+          "description": "How long a synchronous webhook waits for the flow's response.",
+          "required": false
+        },
+        "AP_TEMPLATES_SOURCE_URL": {
+          "defaultValue": "https://cloud.activepieces.com/api/v1/flow-templates",
+          "description": "Where the flow template gallery comes from.",
+          "required": false
+        }
+      }
+    },
+    "Worker": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/activepieces.svg",
+      "source": {
+        "repo": "baranberkay96/activepieces-template-railway",
+        "rootDirectory": "/services/activepieces"
+      },
+      "startCommand": "/usr/src/app/railway/worker.sh",
+      "healthcheckPath": "/healthz",
+      "healthcheckTimeout": 600,
+      "restartPolicyType": "ALWAYS",
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/usr/src/app/cache"
+      },
+      "variables": {
+        "AP_ENGINE_EXECUTABLE_PATH": {
+          "defaultValue": "dist/packages/engine/main.js",
+          "description": "Flow engine entry point inside the image.",
+          "required": false
+        },
+        "AP_ENVIRONMENT": {
+          "defaultValue": "prod",
+          "description": "Runtime environment.",
+          "required": false
+        },
+        "AP_EXECUTION_MODE": {
+          "defaultValue": "UNSANDBOXED",
+          "description": "Code steps run without the isolate sandbox (no privileged containers on Railway). Only let trusted users build flows.",
+          "required": false
+        },
+        "AP_POSTGRES_HOST": {
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Postgres host (private network).",
+          "required": false
+        },
+        "AP_POSTGRES_PORT": {
+          "defaultValue": "5432",
+          "description": "Postgres port.",
+          "required": false
+        },
+        "AP_POSTGRES_DATABASE": {
+          "defaultValue": "${{Postgres.PGDATABASE}}",
+          "description": "Postgres database.",
+          "required": false
+        },
+        "AP_POSTGRES_USERNAME": {
+          "defaultValue": "${{Postgres.PGUSER}}",
+          "description": "Postgres user.",
+          "required": false
+        },
+        "AP_POSTGRES_PASSWORD": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Postgres password.",
+          "required": false
+        },
+        "AP_REDIS_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}",
+          "description": "Redis (job queue) on the private network.",
+          "required": false
+        },
+        "AP_FLOW_TIMEOUT_SECONDS": {
+          "defaultValue": "600",
+          "description": "Maximum run time of one flow run.",
+          "required": false
+        },
+        "AP_TELEMETRY_ENABLED": {
+          "defaultValue": "false",
+          "description": "Anonymous usage telemetry to Activepieces.",
+          "required": false
+        },
+        "AP_LOG_LEVEL": {
+          "defaultValue": "info",
+          "description": "Log level.",
+          "required": false
+        },
+        "PORT": {
+          "defaultValue": "8081",
+          "description": "Private /healthz for Railway's healthcheck (the worker has no web server).",
+          "required": false
+        },
+        "AP_FRONTEND_URL": {
+          "defaultValue": "http://${{Activepieces.RAILWAY_PRIVATE_DOMAIN}}:80",
+          "description": "The worker reaches the app's API over the private network.",
+          "required": false
+        },
+        "AP_ENCRYPTION_KEY": {
+          "defaultValue": "${{Activepieces.AP_ENCRYPTION_KEY}}",
+          "description": "Same key as the Activepieces service.",
+          "required": false
+        },
+        "AP_JWT_SECRET": {
+          "defaultValue": "${{Activepieces.AP_JWT_SECRET}}",
+          "description": "Same secret as the Activepieces service (the worker token is derived from it).",
+          "required": false
+        },
+        "AP_WORKER_CONCURRENCY": {
+          "defaultValue": "5",
+          "description": "Flow runs one worker executes at once.",
+          "required": false
+        }
+      }
+    },
+    "Postgres": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18.6@sha256:4fc833b43d2aaf6ecc9b18615f5533602b723a32d0e2efe2dae8ca0f7217c863"
+      },
+      "startCommand": null,
+      "preDeployCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/var/lib/postgresql/data"
+      },
+      "variables": {
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Location where the database will be initialized",
+          "required": false
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Railway Private Domain Name.",
+          "required": false
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port to connect to Postgres.",
+          "required": false
+        },
+        "PGUSER": {
+          "defaultValue": "${{ POSTGRES_USER }}",
+          "description": "Required variable for Data panel",
+          "required": false
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Required variable for the data panel.",
+          "required": false
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Required variable for Data panel",
+          "required": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "railway",
+          "description": "Default database created when image is started.",
+          "required": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+          "description": "Private connection URL (Activepieces uses the AP_POSTGRES_* parts).",
+          "required": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "User to connect to Postgres DB",
+          "required": false
+        },
+        "SSL_CERT_DAYS": {
+          "defaultValue": "820",
+          "description": "SSL certificate expiry in days.",
+          "required": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "required": false
+        }
+      }
+    },
+    "Redis": {
+      "icon": "https://cdn.sanity.io/images/sy1jschh/production/0ce0bfdcfbdbf69662b1116671f97c2dd788b655-157x157.svg",
+      "source": {
+        "image": "redis:8.2.11@sha256:b0b01167ff47bc3868e56a967895a26be4230891a1f42a78ab61cdd227accc8d"
+      },
+      "startCommand": "/bin/sh -c \"rm -rf $RAILWAY_VOLUME_MOUNT_PATH/lost+found/ && exec docker-entrypoint.sh redis-server --requirepass $REDIS_PASSWORD --save 60 1 --dir $RAILWAY_VOLUME_MOUNT_PATH\"",
+      "preDeployCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/data"
+      },
+      "variables": {
+        "REDISHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private network hostname of the Redis service.",
+          "required": false
+        },
+        "REDISPORT": {
+          "defaultValue": "6379",
+          "description": "Port that Redis listens on.",
+          "required": false
+        },
+        "REDISUSER": {
+          "defaultValue": "default",
+          "description": "Username for authenticating with Redis.",
+          "required": false
+        },
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Randomly generated password for authenticating with Redis.",
+          "required": false
+        },
+        "REDISPASSWORD": {
+          "defaultValue": "${{REDIS_PASSWORD}}",
+          "description": "Alias of REDIS_PASSWORD.",
+          "required": false
+        },
+        "REDIS_URL": {
+          "defaultValue": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}",
+          "description": "Private connection URL used by Docmost.",
+          "required": false
+        }
+      }
+    }
+  }
+}
